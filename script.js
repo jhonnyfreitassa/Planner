@@ -40,7 +40,7 @@ const EXERCICIOS_CONFIG = {
     seriesMax: 4,
     seriesMin: 4,
   },
-  "🦵 Elevação de Pernas (Pendurado ou Banco)": {
+  "🦵 Elevação de Pernas no Banco ou Paralelas": {
     type: "isolador",
     cargaTipo: "corpo",
     incremento: 0,
@@ -294,7 +294,7 @@ const EXERCICIOS_CONFIG = {
     seriesMin: 4,
   },
 
-  // ── PERNAS (Quarta — Foco Força/Glúteo, máx 50 min) ──────────────────────────
+  // ── LEGS A (Quarta — Foco Força/Glúteo, máx 50 min) ──────────────────────────
   "🦵 Agachamento Livre": {
     type: "composto",
     cargaTipo: "livre",
@@ -320,8 +320,8 @@ const EXERCICIOS_CONFIG = {
     type: "isolador",
     cargaTipo: "maquina",
     incremento: 5,
-    seriesMax: 4,
-    seriesMin: 4,
+    seriesMax: 3,
+    seriesMin: 3,
   },
   "🦶 Panturrilha em Pé ou no Leg Press": {
     type: "isolador",
@@ -331,19 +331,19 @@ const EXERCICIOS_CONFIG = {
     seriesMin: 4,
   },
 
-  // ── FULLBODY A (Sábado — Foco Anterior) ──────────────────────────
-  // (Supino Inclinado com Halteres, Puxada Alta Pegada Supinada e Elevação Lateral com Halteres já estão definidos acima)
+  // ── LEGS B (Sábado — Hipertrofia/Glúteo, máx 50 min) ──────────────────────────
+  // (Cadeira Abdutora, Cadeira ou Mesa Flexora e Leg Press 45° compartilham a configuração abaixo/acima)
+  "🍑 Elevação Pélvica (Barra ou Máquina)": {
+    type: "composto",
+    cargaTipo: "livre",
+    incremento: 5,
+    seriesMax: 4,
+    seriesMin: 4,
+  },
   "🦿 Leg Press 45°": {
     type: "composto",
     cargaTipo: "maquina",
     incremento: 10,
-    seriesMax: 4,
-    seriesMin: 4,
-  },
-  "🦵 Cadeira Extensora": {
-    type: "isolador",
-    cargaTipo: "maquina",
-    incremento: 5,
     seriesMax: 4,
     seriesMin: 4,
   },
@@ -355,29 +355,15 @@ const EXERCICIOS_CONFIG = {
     seriesMin: 4,
   },
 
-  // ── FULLBODY B (Domingo — Foco Posterior) ──────────────────────────
-  // (Remada Curvada com Barra, Desenvolvimento com Halteres e Tríceps Corda na Polia já estão definidos acima)
-  "🦵 Agachamento Búlgaro com Halteres": {
-    type: "composto",
-    cargaTipo: "halter",
-    incremento: 2,
-    seriesMax: 4,
-    seriesMin: 4,
-  },
   "🛌 Cadeira ou Mesa Flexora": {
     type: "isolador",
     cargaTipo: "maquina",
     incremento: 5,
-    seriesMax: 4,
-    seriesMin: 4,
-  },
-  "🦾 Rosca Martelo com Halteres": {
-    type: "isolador",
-    cargaTipo: "halter",
-    incremento: 2,
     seriesMax: 3,
     seriesMin: 3,
   },
+
+  // ── DOMINGO: OFF / bônus opcional (sem exercícios com séries) ──
 };
 
 // =============================================================
@@ -402,7 +388,30 @@ const COLORS = {
   reuniao_nite: "#ef4444",
   reuniao_liau: "#eab308",
   terreiro: "#e5e7eb",
+  summer: "#f59e0b",
 };
+
+// =============================================================
+// CICLO CONTÍNUO INSS (pré-edital) — 10 etapas de 1h30, sem dia fixo
+// Estuda-se 7 dias por semana (14 blocos); a fila gira continuamente.
+// Sem Direito consecutivo, peso dobrado em Português e Seguridade Social,
+// sem Ética no pré-edital, revisão exclusiva por questões a cada 4 blocos.
+// =============================================================
+const CICLO_INSS_ETAPAS = [
+  "Língua Portuguesa (Teoria + Questões Cebraspe)",
+  "Direito Constitucional (Teoria + Questões Cebraspe)",
+  "Informática (Teoria + Questões Cebraspe)",
+  "Seguridade Social (Teoria + Questões Cebraspe)",
+  "🔄 Revisão 1: Bateria de Questões (Port, Const, Info, Seguridade)",
+  "Língua Portuguesa (Teoria + Questões Cebraspe)",
+  "Direito Administrativo (Teoria + Questões Cebraspe)",
+  "Raciocínio Lógico Matemático (Teoria + Questões Cebraspe)",
+  "Seguridade Social (Teoria + Questões Cebraspe)",
+  "🔄 Revisão 2: Bateria de Questões (Port, Adm, RLM, Seguridade)",
+];
+
+// Chave nova (não interfere nas demais): índice (0-9) da etapa atual
+const INSS_CICLO_KEY = "inss_ciclo_index";
 
 // =============================================================
 // DOMContentLoaded
@@ -489,7 +498,7 @@ document.addEventListener("DOMContentLoaded", function () {
       tituloHoje.textContent = `Agenda de: ${diasNomes[diaSemana]}`;
     if (listaHoje) listaHoje.innerHTML = "";
 
-    const HORA_INICIO = 6;
+    const HORA_INICIO = 7;
     const HORA_FIM = 24;
     const ALTURA_HORA = 80;
 
@@ -528,7 +537,7 @@ document.addEventListener("DOMContentLoaded", function () {
         o.className = "coluna-dia";
         o.dataset.diaIndex = e + 1;
         o.style.gridColumn = `${e + 2}`;
-        o.style.gridRow = "2 / 21";
+        o.style.gridRow = "2 / 20";
         agendaGrid.appendChild(o);
       }
     }
@@ -561,7 +570,13 @@ document.addEventListener("DOMContentLoaded", function () {
         const localHtml = local
           ? `<span style="display:block; font-size:0.8em; font-weight:600; opacity:0.95; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📍 ${local}</span>`
           : "";
-        bloco.innerHTML = `<strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${nome}</strong>${localHtml}<span style="font-size:0.9em; opacity:0.9;">${horaInicio}-${horaFim}</span>`;
+        // Blocos a partir de 45 min: título pode quebrar em até 2 linhas; abaixo disso, uma linha compacta
+        if (durationTime < 1) bloco.style.padding = "2px 4px";
+        const tituloStyle =
+          durationTime >= 0.75
+            ? `display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:${durationTime >= 1.5 ? 3 : 2}; white-space:normal; overflow:hidden; line-height:1.2;`
+            : "display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;";
+        bloco.innerHTML = `<strong style="${tituloStyle}">${nome}</strong>${localHtml}<span style="font-size:0.9em; opacity:0.9;">${horaInicio}-${horaFim}</span>`;
 
         const coluna = agendaGrid.querySelector(
           `.coluna-dia[data-dia-index='${diaIndex}']`,
@@ -588,28 +603,24 @@ document.addEventListener("DOMContentLoaded", function () {
       // Segunda a Sexta — rotina fixa
       const diasUteis = [1, 2, 3, 4, 5];
       diasUteis.forEach((d) => {
-        adicionarAtividade("💼 SENAI CIMATEC", d, "10:00", "16:00", COLORS.expediente);
+        // SENAI: saída às 14h quando possível; caminhada leve de 10–15 min pós-almoço
+        adicionarAtividade("💼 SENAI CIMATEC", d, "09:00", "15:00", COLORS.expediente);
+        // Janela flexível 16:00–18:30; 18:30–19:30 livre para pós-treino, banho e descanso
+        adicionarAtividade("🏋️ Academia", d, "16:30", "18:30", COLORS.academia);
+        adicionarAtividade("📚 Estudo INSS — Bloco 1", d, "19:30", "21:00", COLORS.estudos_independentes);
+        // 21:00–21:30 intervalo de 30 min + ceia leve
+        adicionarAtividade("📚 Estudo INSS — Bloco 2", d, "21:30", "23:00", COLORS.estudos_independentes);
       });
 
-      // Academia (Musculação + Abdômen + Cardio Pós-Treino)
-      const horariosAcademia = {
-        1: ["21:00", "23:00"], // Segunda
-        2: ["21:00", "23:00"], // Terça
-        3: ["21:00", "23:00"], // Quarta
-        4: ["21:00", "23:00"], // Quinta
-        5: ["21:00", "23:00"], // Sexta
-        6: ["09:40", "11:00"], // Sábado
-        7: ["09:40", "11:00"], // Domingo (Fullbody B)
-      };
-      Object.entries(horariosAcademia).forEach(([d, [ini, fim]]) => {
-        adicionarAtividade("🏋️ Academia + Cardio", Number(d), ini, fim, COLORS.academia);
-      });
+      // Sábado
+      adicionarAtividade("🏋️ Academia", 6, "15:00", "17:00", COLORS.academia);
+      adicionarAtividade("📚 Estudo INSS — Bloco 1", 6, "19:30", "21:00", COLORS.estudos_independentes);
+      adicionarAtividade("📚 Estudo INSS — Bloco 2", 6, "21:30", "23:00", COLORS.estudos_independentes);
 
-      // ── AULAS DA FACULDADE ──
-      // Segunda no mesmo horário da quinta (18:30–20:10), sem conflito com a academia
-      adicionarAtividade("🎓 Arq. e Org. de Computadores", 1, "18:30", "20:10", COLORS.fac_arq_org, "Sala: Virtualizada");
-      // Quinta-feira mantida
-      adicionarAtividade("🎓 Mecânica dos Sólidos", 4, "18:30", "20:10", COLORS.fac_mec_solidos, "Sala: Virtualizada");
+      // Domingo
+      adicionarAtividade("📚 Estudo INSS — Bloco 1", 7, "14:00", "15:30", COLORS.estudos_independentes);
+      // 15:30–16:00 intervalo de 30 min
+      adicionarAtividade("📚 Estudo INSS — Bloco 2", 7, "16:00", "17:30", COLORS.estudos_independentes);
     }
 
     atividadesHoje.sort(
@@ -639,6 +650,41 @@ document.addEventListener("DOMContentLoaded", function () {
     if (listaHoje.children.length === 0)
       listaHoje.innerHTML =
         '<p style="text-align: center; padding: 20px; color: #666;">Dia Livre!</p>';
+
+    // ---------------------------------------------------------
+    // CICLO INSS — rastreador da etapa atual (card #inss-ciclo-box no index.html)
+    // Persiste só o índice em localStorage (chave: inss_ciclo_index)
+    // ---------------------------------------------------------
+    (function montarCicloINSS() {
+      const elEtapa = document.getElementById("inss-ciclo-etapa");
+      const btnAvancar = document.getElementById("inss-ciclo-avancar");
+      const btnVoltar = document.getElementById("inss-ciclo-voltar");
+      if (!elEtapa || !btnAvancar || !btnVoltar) return;
+
+      const total = CICLO_INSS_ETAPAS.length;
+      let indice = 0;
+      try {
+        const n = parseInt(localStorage.getItem(INSS_CICLO_KEY), 10);
+        if (Number.isInteger(n) && n >= 0 && n < total) indice = n;
+      } catch (e) {}
+
+      function render() {
+        elEtapa.textContent = `${indice + 1}/${total} — ${CICLO_INSS_ETAPAS[indice]}`;
+        elEtapa.classList.toggle("inss-etapa-revisao", /Revisão/.test(CICLO_INSS_ETAPAS[indice]));
+      }
+
+      function mover(delta) {
+        indice = (indice + delta + total) % total;
+        try {
+          localStorage.setItem(INSS_CICLO_KEY, String(indice));
+        } catch (e) {}
+        render();
+      }
+
+      btnAvancar.onclick = () => mover(1);
+      btnVoltar.onclick = () => mover(-1);
+      render();
+    })();
   }
 
   // ===========================================================
