@@ -230,7 +230,7 @@ textarea:focus {
 .agenda-container {
   display: grid;
   grid-template-columns: 50px repeat(7, minmax(100px, 1fr));
-  grid-template-rows: 40px repeat(18, var(--hora-altura)) 30px;
+  grid-template-rows: 40px repeat(17, var(--hora-altura)) 30px;
   min-width: 800px;
   background-color: #1a1a1a;
   padding-bottom: 20px;
@@ -284,6 +284,50 @@ textarea:focus {
   flex-direction: column;
   justify-content: center;
   text-align: center;
+}
+
+/* --- CICLO INSS (card dentro de .deadline-box) --- */
+.inss-ciclo-etapa {
+  font-size: 0.95em;
+  font-weight: bold;
+  color: #fff;
+  line-height: 1.4;
+  padding: 10px 12px;
+  background-color: #121212;
+  border: 1px solid #333;
+  border-left: 4px solid #60a5fa;
+  border-radius: 8px;
+}
+.inss-ciclo-etapa.inss-etapa-revisao {
+  border-left-color: #f59e0b;
+}
+.inss-ciclo-acoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.inss-ciclo-acoes button {
+  font-family: inherit;
+  font-size: 0.85em;
+  color: #fff;
+  background-color: #333;
+  border: 1px solid #555;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.inss-ciclo-acoes #inss-ciclo-avancar {
+  flex: 1;
+  font-weight: bold;
+  background-color: #2563eb;
+  border-color: #2563eb;
+}
+.inss-ciclo-acoes #inss-ciclo-voltar {
+  background-color: transparent;
+  color: var(--text-secondary);
+}
+.inss-ciclo-acoes button:hover {
+  filter: brightness(1.15);
 }
 
 .deadlines-area {
@@ -678,9 +722,11 @@ textarea:focus {
 
 .meal-choice-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 1px;
-  background: #2a2a2a;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0;
+  background: #1a1a1a;
+  /* empurra as divisórias externas (direita/baixo) para fora do bloco, que corta o excesso */
+  margin: 0 -1px -1px 0;
 }
 
 .meal-choice-item {
@@ -688,14 +734,22 @@ textarea:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  align-content: center;
+  min-width: 0;
   padding: 11px 14px;
-  gap: 8px;
+  gap: 6px 8px;
+  /* divisórias internas por sombra; células vazias da última linha ficam da cor do card */
+  box-shadow: inset -1px 0 0 #2a2a2a, inset 0 -1px 0 #2a2a2a;
 }
 
 .meal-choice-name {
   color: #c0c0c0;
   font-size: 0.87em;
   line-height: 1.4;
+  flex: 1 1 110px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .meal-choice-gram {
@@ -707,6 +761,8 @@ textarea:focus {
   border-radius: 12px;
   white-space: nowrap;
   flex-shrink: 0;
+  max-width: 100%;
+  margin-left: auto;
 }
 
 @media (max-width: 480px) {
